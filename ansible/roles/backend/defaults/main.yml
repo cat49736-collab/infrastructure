@@ -1,0 +1,10 @@
+---
+# defaults file for backend
+backend_version: "0.0.1"
+
+nexus_repo: "std-ext-028-12-backend"
+nexus_group_path: "com/yandex/practicum/devops/sausage-store"
+nexus_url: "https://nexus.praktikum-services.tech"
+
+nexus_user: "std-ext-028-12"
+nexus_password: "T7R6qa73"

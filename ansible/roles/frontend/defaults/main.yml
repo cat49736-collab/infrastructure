@@ -1,0 +1,7 @@
+---
+# defaults file for frontend
+#frontend_version: "1.0.0"
+nexus_user: "std-ext-028-12"
+nexus_password: "T7R6qa73"
+nexus_url: "https://nexus.praktikum-services.tech"
+nexus_repo: "std-ext-028-12-frontend"

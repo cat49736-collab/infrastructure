@@ -1,0 +1,7 @@
+- name: Deploy application
+  hosts: app
+  remote_user: ansible
+
+  roles:
+    - backend
+    - frontend

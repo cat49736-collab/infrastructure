@@ -1,0 +1,77 @@
+---
+# tasks file for frontend
+- name: Install NodeJS and npm
+  become: true
+  apt:
+    name:
+      - nodejs
+      - npm
+    state: present
+    update_cache: yes
+
+- name: Create www-data user
+  become: true
+  user:
+    name: www-data
+    system: yes
+    shell: /usr/sbin/nologin
+
+- name: Create frontend directory
+  become: true
+  file:
+    path: /var/www-data
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Download frontend artifact
+  become: true
+  get_url:
+    url: "{{ nexus_url }}/repository/{{ nexus_repo }}/frontend/std-ext-028-12-frontend.zip"
+    dest: /tmp/frontend.zip
+    url_username: "{{ nexus_user }}"
+    url_password: "{{ nexus_password }}"
+    force_basic_auth: yes
+
+- name: Install unzip
+  become: true
+  apt:
+    name: unzip
+    state: present
+    update_cache: yes
+
+- name: Unzip frontend artifact
+  become: true
+  unarchive:
+    src: /tmp/frontend.zip
+    dest: /var/www-data
+    remote_src: true
+    owner: www-data
+    group: www-data
+
+- name: Create systemd service
+  become: true
+  copy:
+    dest: /etc/systemd/system/frontend.service
+    content: |
+      [Unit]
+      Description=Frontend Service
+      After=network.target
+
+      [Service]
+      User=www-data
+      WorkingDirectory=/var/www-data
+      ExecStart=/usr/bin/npm start
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Start frontend
+  become: true
+  systemd:
+    name: frontend
+    daemon_reload: yes
+    enabled: yes
+    state: started
