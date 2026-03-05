@@ -1,0 +1,12 @@
+---
+# handlers file for backend
+- name: Reload systemd
+  become: true
+  systemd:
+    daemon_reload: true
+
+- name: Restart backend
+  become: true
+  systemd:
+    name: "{{ backend_service_name }}"
+    state: restarted

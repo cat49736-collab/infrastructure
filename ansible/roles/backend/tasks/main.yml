@@ -1,0 +1,53 @@
+---
+# tasks file for backend
+- name: Install OpenJDK
+  become: true
+  apt:
+    name: openjdk-16-jdk
+    state: present
+    update_cache: yes
+
+- name: Create backend user
+  become: true
+  user:
+    name: backend
+    system: yes
+    shell: /usr/sbin/nologin
+
+- name: Create backend directory
+  become: true
+  file:
+    path: /opt/backend
+    state: directory
+    owner: backend
+    group: backend
+    mode: '0755'
+
+- name: Download backend artifact
+  become: true
+  get_url:
+    url: "{{ nexus_url }}/repository/{{ nexus_repo_backend }}/{{ nexus_group_path }}/0.0.1/sausage-store-{{ backend_version }}.jar"
+    dest: /opt/backend/app.jar
+    mode: '0644'
+    owner: backend
+    group: backend
+    url_username: "{{ nexus_user }}"
+    url_password: "{{ nexus_password }}"
+    force_basic_auth: yes
+
+- name: Create systemd service
+  become: true
+  template:
+     src: backend.service.j2
+     dest: "/etc/systemd/system/{{ backend_service_name }}.service"
+     mode: "0644"
+  notify:
+     - Reload systemd
+     - Restart backend
+
+- name: Start backend
+  become: true
+  systemd:
+    name: "{{ backend_service_name }}"
+    enabled: yes
+    state: started 

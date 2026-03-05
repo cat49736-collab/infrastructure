@@ -1,0 +1,15 @@
+[Unit]
+Description={{ backend_service_description }}
+After=network.target
+
+[Service]
+Type=simple
+User={{ backend_user }}
+Group={{ backend_group }}
+WorkingDirectory={{ backend_workdir }}
+ExecStart={{ backend_exec_start }}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

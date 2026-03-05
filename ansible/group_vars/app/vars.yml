@@ -1,0 +1,7 @@
+nexus_url: "https://nexus.praktikum-services.tech"
+nexus_group_path: "com/yandex/practicum/devops/sausage-store"
+nexus_repo_backend: "std-ext-028-12-backend"
+nexus_repo_frontend: "std-ext-028-12-frontend"
+
+nexus_user: "{{ vault_nexus_user }}"
+nexus_password: "{{ vault_nexus_password }}"

@@ -1,0 +1,13 @@
+---
+# defaults file for frontend
+#frontend_version: "1.0.0"
+frontend_service_name: frontend
+frontend_service_description: "Frontend Service"
+
+frontend_user: www-data
+frontend_group: www-data
+
+frontend_workdir: /var/www-data
+frontend_npm_bin: /usr/bin/npm
+
+frontend_exec_start: "{{ frontend_npm_bin }} start"
