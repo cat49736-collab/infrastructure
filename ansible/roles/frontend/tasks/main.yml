@@ -28,7 +28,7 @@
 - name: Download frontend artifact
   become: true
   get_url:
-    url: "{{ nexus_url }}/repository/{{ nexus_repo }}/frontend/std-ext-028-12-frontend.zip"
+    url: "{{ nexus_url }}/repository/{{ nexus_repo_frontend }}/frontend/std-ext-028-12-frontend.zip"
     dest: /tmp/frontend.zip
     url_username: "{{ nexus_user }}"
     url_password: "{{ nexus_password }}"
@@ -52,26 +52,17 @@
 
 - name: Create systemd service
   become: true
-  copy:
-    dest: /etc/systemd/system/frontend.service
-    content: |
-      [Unit]
-      Description=Frontend Service
-      After=network.target
-
-      [Service]
-      User=www-data
-      WorkingDirectory=/var/www-data
-      ExecStart=/usr/bin/npm start
-      Restart=always
-
-      [Install]
-      WantedBy=multi-user.target
+  template:
+    src: frontend.service.j2
+    dest: "/etc/systemd/system/{{ frontend_service_name }}.service"
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart frontend
 
 - name: Start frontend
   become: true
   systemd:
-    name: frontend
-    daemon_reload: yes
+    name: "{{ frontend_service_name }}"
     enabled: yes
     state: started

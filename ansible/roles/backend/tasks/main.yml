@@ -26,7 +26,7 @@
 - name: Download backend artifact
   become: true
   get_url:
-    url: "{{ nexus_url }}/repository/{{ nexus_repo }}/{{ nexus_group_path }}/0.0.1/sausage-store-{{ backend_version }}.jar"
+    url: "{{ nexus_url }}/repository/{{ nexus_repo_backend }}/{{ nexus_group_path }}/0.0.1/sausage-store-{{ backend_version }}.jar"
     dest: /opt/backend/app.jar
     mode: '0644'
     owner: backend
@@ -37,25 +37,17 @@
 
 - name: Create systemd service
   become: true
-  copy:
-    dest: /etc/systemd/system/backend.service
-    content: |
-      [Unit]
-      Description=Backend Service
-      After=network.target
-
-      [Service]
-      User=backend
-      ExecStart=/usr/bin/java -jar /opt/backend/app.jar
-      Restart=always
-
-      [Install]
-      WantedBy=multi-user.target
+  template:
+     src: backend.service.j2
+     dest: "/etc/systemd/system/{{ backend_service_name }}.service"
+     mode: "0644"
+  notify:
+     - Reload systemd
+     - Restart backend
 
 - name: Start backend
   become: true
   systemd:
-    name: backend
-    daemon_reload: yes
+    name: "{{ backend_service_name }}"
     enabled: yes
     state: started 

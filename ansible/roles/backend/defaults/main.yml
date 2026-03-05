@@ -2,9 +2,14 @@
 # defaults file for backend
 backend_version: "0.0.1"
 
-nexus_repo: "std-ext-028-12-backend"
-nexus_group_path: "com/yandex/practicum/devops/sausage-store"
-nexus_url: "https://nexus.praktikum-services.tech"
+backend_service_name: backend
+backend_service_description: "Backend Service"
 
-nexus_user: "std-ext-028-12"
-nexus_password: "T7R6qa73"
+backend_user: backend
+backend_group: backend
+
+backend_workdir: /opt/backend
+backend_jar_path: /opt/backend/app.jar
+backend_java_bin: /usr/bin/java
+
+backend_exec_start: "{{ backend_java_bin }} -jar {{ backend_jar_path }}"

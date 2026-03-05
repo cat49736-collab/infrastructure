@@ -1,0 +1,15 @@
+[Unit]
+Description={{ frontend_service_description }}
+After=network.target
+
+[Service]
+Type=simple
+User={{ frontend_user }}
+Group={{ frontend_group }}
+WorkingDirectory={{ frontend_workdir }}
+ExecStart={{ frontend_exec_start }}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
