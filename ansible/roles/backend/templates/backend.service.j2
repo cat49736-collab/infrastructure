@@ -7,7 +7,9 @@ Type=simple
 User={{ backend_user }}
 Group={{ backend_group }}
 WorkingDirectory={{ backend_workdir }}
-ExecStart={{ backend_exec_start }}
+Environment=REPORT_PATH={{ backend_env_report_path }}
+Environment=LOG_PATH={{ backend_env_log_path }}
+ExecStart={{ backend_java_bin }} -jar {{ backend_jar_path }} --server.port={{ backend_port }}
 Restart=always
 RestartSec=5
 

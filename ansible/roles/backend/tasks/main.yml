@@ -10,27 +10,27 @@
 - name: Create backend user
   become: true
   user:
-    name: backend
+    name: "{{ backend_user }}"
     system: yes
     shell: /usr/sbin/nologin
 
 - name: Create backend directory
   become: true
   file:
-    path: /opt/backend
+    path: "{{ backend_workdir }}"
     state: directory
-    owner: backend
-    group: backend
+    owner: "{{ backend_user }}"
+    group: "{{ backend_group }}"
     mode: '0755'
 
 - name: Download backend artifact
   become: true
   get_url:
     url: "{{ nexus_url }}/repository/{{ nexus_repo_backend }}/{{ nexus_group_path }}/0.0.1/sausage-store-{{ backend_version }}.jar"
-    dest: /opt/backend/app.jar
+    dest: "{{ backend_jar_path }}"
     mode: '0644'
-    owner: backend
-    group: backend
+    owner: "{{ backend_user }}"
+    group: "{{ backend_group }}"
     url_username: "{{ nexus_user }}"
     url_password: "{{ nexus_password }}"
     force_basic_auth: yes

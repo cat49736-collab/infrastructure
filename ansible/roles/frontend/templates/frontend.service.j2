@@ -7,7 +7,7 @@ Type=simple
 User={{ frontend_user }}
 Group={{ frontend_group }}
 WorkingDirectory={{ frontend_workdir }}
-ExecStart={{ frontend_exec_start }}
+ExecStart={{ frontend_http_server_bin }} {{ frontend_static_dir }} -p {{ frontend_port }} --proxy {{ backend_proxy_url }}
 Restart=always
 RestartSec=5
 

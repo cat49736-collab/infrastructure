@@ -1,18 +1,42 @@
 ---
 # tasks file for frontend
-- name: Install NodeJS and npm
+- name: Install prerequisites for NodeSource
   become: true
   apt:
     name:
-      - nodejs
-      - npm
+      - ca-certificates
+      - curl
+      - gnupg
     state: present
-    update_cache: yes
+    update_cache: true
 
-- name: Create www-data user
+- name: Add NodeSource repository (Node.js 16)
+  become: true
+  shell: |
+    curl -fsSL https://deb.nodesource.com/setup_16.x | bash -
+  args:
+    creates: /etc/apt/sources.list.d/nodesource.list
+
+- name: Install nodejs
+  become: true
+  apt:
+    name: nodejs
+    state: present
+    update_cache: true
+
+- name: Install http-server globally
+  become: true
+  npm:
+    name: http-server
+    version: "14.1.1"
+    global: true
+    state: present
+
+- name: Ensure www-data user exist
   become: true
   user:
     name: www-data
+    state: present
     system: yes
     shell: /usr/sbin/nologin
 
@@ -23,7 +47,15 @@
     state: directory
     owner: www-data
     group: www-data
-    mode: '0755'
+    mode: "0755"
+
+- name: Fix frontend directory ownership
+  become: true
+  file:
+    path: /var/www-data/frontend
+    owner: www-data
+    group: www-data
+    recurse: true
 
 - name: Download frontend artifact
   become: true
