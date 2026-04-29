@@ -28,15 +28,25 @@ deploy-kubernetes:
 
     # Выбираем контекст: либо из переменной, либо первый из kubeconfig
     - |
-      if [ -n "${K8S_CONTEXT:-}" ]; then
-        kubectl config use-context "$K8S_CONTEXT"
+      # 1) Пытаемся взять готовый контекст
+      CTX="$(kubectl config get-contexts -o name | head -n 1 || true)"
+
+      # 2) Если контекстов нет — создаём CI-контекст из первого cluster+user
+      if [ -z "$CTX" ]; then
+        CLUSTER="$(kubectl config view -o jsonpath='{.clusters[0].name}' 2>/dev/null || true)"
+        USER="$(kubectl config view -o jsonpath='{.users[0].name}' 2>/dev/null || true)"
+
+        if [ -z "$CLUSTER" ] || [ -z "$USER" ]; then
+          echo "ERROR: kubeconfig has no contexts and no clusters/users. Check KUBECONFIG_B64 variable."
+          exit 1
+        fi
+
+        kubectl config set-context ci --cluster="$CLUSTER" --user="$USER" --namespace="$K8S_NAMESPACE"
+        kubectl config use-context ci
       else
-        CTX="$(kubectl config get-contexts -o name | head -n 1)"
-        echo "Using context: $CTX"
         kubectl config use-context "$CTX"
+        kubectl config set-context --current --namespace="$K8S_NAMESPACE"
       fi
-      
-    - kubectl config set-context --current --namespace="$K8S_NAMESPACE"
 
     # порядок применения (сначала secrets/configmaps, потом services/deployments, потом ingress)
     - kubectl apply -f kubernetes/backend/secrets.yaml
