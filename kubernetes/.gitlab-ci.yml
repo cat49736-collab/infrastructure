@@ -1,0 +1,44 @@
+stages:
+  - deploy
+
+deploy-kubernetes:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  rules:
+    - changes:
+        - kubernetes/**/*
+
+  variables:
+    K8S_NAMESPACE: "std-ext-028-12"
+
+  environment:
+    name: k8s
+    url: https://std-ext-028-12.k8s.praktikum-services.tech
+
+  script:
+    - mkdir -p ~/.kube
+    # не светим kubeconfig в логах
+    - set +x
+    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - set -x
+
+    - kubectl config set-context --current --namespace="$K8S_NAMESPACE"
+
+    # порядок применения (сначала secrets/configmaps, потом services/deployments, потом ingress)
+    - kubectl apply -f kubernetes/backend/secrets.yaml
+    - kubectl apply -f kubernetes/backend/configmap.yaml
+    - kubectl apply -f kubernetes/backend/service.yaml
+    - kubectl apply -f kubernetes/backend/deployment.yaml
+
+    - kubectl apply -f kubernetes/backend-report/secrets.yaml
+    - kubectl apply -f kubernetes/backend-report/configmap.yaml
+    - kubectl apply -f kubernetes/backend-report/deployment.yaml
+
+    - kubectl apply -f kubernetes/frontend/secrets.yaml
+    - kubectl apply -f kubernetes/frontend/configmap.yaml
+    - kubectl apply -f kubernetes/frontend/service.yaml
+    - kubectl apply -f kubernetes/frontend/deployment.yaml
+    - kubectl apply -f kubernetes/frontend/ingress.yaml
+
+    # чистим kubeconfig
+    - rm -f ~/.kube/config

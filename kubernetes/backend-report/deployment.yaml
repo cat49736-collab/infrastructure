@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-report
+  namespace: $K8S_NAMESPACE
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-report
+  template:
+    metadata:
+      labels:
+        app: backend-report
+    spec:
+      imagePullSecrets:
+        - name: registry-secret
+      containers:
+        - name: backend-report
+          image: gitlab.praktikum-services.ru:5050/std-ext-028-12/sausage-store/sausage-backend-report:latest
+          envFrom:
+            - configMapRef:
+                name: backend-report-config
+          env:
+            - name: PSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-report-secrets
+                  key: PSQL_PASSWORD

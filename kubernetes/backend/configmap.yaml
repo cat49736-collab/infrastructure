@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: $K8S_NAMESPACE
+data:
+  REPORT_PATH: "/tmp/sausage-store/reports"
+  LOG_PATH: "/tmp/sausage-store/logs"
+
+  PSQL_USER: "std-ext-028-12"
+  PSQL_HOST: "rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net"
+  PSQL_DBNAME: "std-ext-028-12"
+  PSQL_PORT: "6432"
+
+  # Spring datasource (ssl для YC managed postgres)
+  SPRING_DATASOURCE_URL: $SPRING_DATASOURCE_URL?ssl=true&sslmode=verify-full
+  SPRING_DATASOURCE_USERNAME: $SPRING_DATASOURCE_USERNAME
+
+  # Mongo
+  SPRING_DATA_MONGODB_URI: $SPRING_DATA_MONGODB_URI
+  SPRING_DATA_MONGODB_SSL_ENABLED: "true"
+  SPRING_DATA_MONGODB_REPLICA_SET_NAME: "rs01"
