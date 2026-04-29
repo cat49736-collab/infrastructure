@@ -20,8 +20,22 @@ deploy-kubernetes:
     # не светим kubeconfig в логах
     - set +x
     - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
     - set -x
 
+    # Диагностика
+    - kubectl config get-contexts
+
+    # Выбираем контекст: либо из переменной, либо первый из kubeconfig
+    - |
+      if [ -n "${K8S_CONTEXT:-}" ]; then
+        kubectl config use-context "$K8S_CONTEXT"
+      else
+        CTX="$(kubectl config get-contexts -o name | head -n 1)"
+        echo "Using context: $CTX"
+        kubectl config use-context "$CTX"
+      fi
+      
     - kubectl config set-context --current --namespace="$K8S_NAMESPACE"
 
     # порядок применения (сначала secrets/configmaps, потом services/deployments, потом ingress)
