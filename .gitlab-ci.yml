@@ -6,3 +6,9 @@ kubernetes:
   trigger:
     include:
       - local: "/kubernetes/.gitlab-ci.yml"
+    strategy: depend
+    forward:
+      pipeline_variables: true
+  rules:
+    - changes:
+        - kubernetes/**/*
