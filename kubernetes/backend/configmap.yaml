@@ -13,8 +13,8 @@ data:
   PSQL_PORT: "6432"
 
   # Spring datasource (ssl для YC managed postgres)
-  SPRING_DATASOURCE_URL: $SPRING_DATASOURCE_URL?ssl=true&sslmode=verify-full
-  SPRING_DATASOURCE_USERNAME: $SPRING_DATASOURCE_USERNAME
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net:6432/std-ext-028-12?ssl=true&sslmode=verify-full"
+  SPRING_DATASOURCE_USERNAME: "std-ext-028-12"
 
   # Mongo
   SPRING_DATA_MONGODB_URI: $SPRING_DATA_MONGODB_URI

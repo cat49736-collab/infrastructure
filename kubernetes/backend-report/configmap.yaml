@@ -8,4 +8,5 @@ data:
   PSQL_HOST: "rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net"
   PSQL_DBNAME: "std-ext-028-12"
   PSQL_PORT: "6432"
+  PORT: "8080"
   REPORT_PATH: "/tmp/sausage-store/reports"
