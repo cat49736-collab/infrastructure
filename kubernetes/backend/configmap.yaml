@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: backend-config
-  namespace: $K8S_NAMESPACE
+  namespace: std-ext-028-12
 data:
   REPORT_PATH: "/tmp/sausage-store/reports"
   LOG_PATH: "/tmp/sausage-store/logs"

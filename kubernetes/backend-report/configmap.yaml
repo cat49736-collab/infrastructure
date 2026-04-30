@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: backend-report-config
-  namespace: $K8S_NAMESPACE
+  namespace: std-ext-028-12
 data:
   PSQL_USER: "std-ext-028-12"
   PSQL_HOST: "rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net"

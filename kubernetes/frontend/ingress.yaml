@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: frontend
-  namespace: $K8S_NAMESPACE
+  namespace: std-ext-028-12
   annotations:
     cert-manager.io/cluster-issuer: "http01-clusterissuer"
 spec:
