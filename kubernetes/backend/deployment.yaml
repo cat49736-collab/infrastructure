@@ -15,6 +15,30 @@ spec:
     spec:
       imagePullSecrets:
         - name: registry-secret
+      
+      volumes:
+        - name: yc-ca
+          emptyDir: {}
+        - name: pgssl
+          emptyDir: {}
+
+      initContainers:
+        - name: download-yc-ca
+          image: curlimages/curl:8.7.1
+          command: ["sh","-lc","curl -fsSL https://storage.yandexcloud.net/cloud-certs/CA.pem -o /yc/CA.pem"]
+          volumeMounts:
+            - name: yc-ca
+              mountPath: /yc
+
+        - name: install-pg-rootcrt
+          image: busybox:1.36
+          command: ["sh","-lc","cp /yc/CA.pem /pgssl/root.crt && chmod 0644 /pgssl/root.crt"]
+          volumeMounts:
+            - name: yc-ca
+              mountPath: /yc
+            - name: pgssl
+              mountPath: /pgssl
+
       containers:
         - name: backend
           image: gitlab.praktikum-services.ru:5050/std-ext-028-12/sausage-store/sausage-backend:latest
@@ -46,3 +70,6 @@ spec:
               port: 8080
             initialDelaySeconds: 40
             periodSeconds: 20
+          volumeMounts:
+            - name: pgssl
+              mountPath: /pgssl
