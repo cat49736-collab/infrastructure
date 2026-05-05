@@ -48,21 +48,47 @@ deploy-kubernetes:
         kubectl config set-context --current --namespace="$K8S_NAMESPACE"
       fi
 
-    # порядок применения (сначала secrets/configmaps, потом services/deployments, потом ingress)
-    - kubectl apply -f kubernetes/backend/secrets.yaml
+    # Secrets: создаём в CI
+    - set +x
+    # registry-secret (pull secret)
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret docker-registry registry-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username="$REGISTRY_USER" \
+        --docker-password="$REGISTRY_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    # backend-secrets
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret generic backend-secrets \
+        --from-literal=PSQL_PASSWORD="$DB_PASSWORD" \
+        --from-literal=MONGO_PASSWORD="$DB_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    # backend-report-secrets
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret generic backend-report-secrets \
+        --from-literal=PSQL_PASSWORD="$DB_PASSWORD" \
+        --from-literal=MONGO_PASSWORD="$DB_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - set -x
+
+    # порядок применения (сначала configmaps, потом services/deployments, потом ingress)
     - kubectl apply -f kubernetes/backend/configmap.yaml
     - kubectl apply -f kubernetes/backend/service.yaml
     - kubectl apply -f kubernetes/backend/deployment.yaml
+    - kubectl rollout status deployment/backend -n "$K8S_NAMESPACE" --timeout=180s
 
-    - kubectl apply -f kubernetes/backend-report/secrets.yaml
     - kubectl apply -f kubernetes/backend-report/configmap.yaml
     - kubectl apply -f kubernetes/backend-report/deployment.yaml
+    - kubectl rollout status deployment/backend-report -n "$K8S_NAMESPACE" --timeout=180s
 
-    - kubectl apply -f kubernetes/frontend/secrets.yaml
     - kubectl apply -f kubernetes/frontend/configmap.yaml
     - kubectl apply -f kubernetes/frontend/service.yaml
     - kubectl apply -f kubernetes/frontend/deployment.yaml
+    - kubectl rollout status deployment/frontend -n "$K8S_NAMESPACE" --timeout=180s
+
     - kubectl apply -f kubernetes/frontend/ingress.yaml
+
+    - kubectl -n "$K8S_NAMESPACE" get ingress frontend -o wide || true
 
     # чистим kubeconfig
     - rm -f ~/.kube/config

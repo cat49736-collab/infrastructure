@@ -4,16 +4,6 @@ metadata:
   name: backend-report-config
   namespace: std-ext-028-12
 data:
-  PSQL_USER: "std-ext-028-12"
-  PSQL_HOST: "rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net"
-  PSQL_DBNAME: "std-ext-028-12"
-  PSQL_PORT: "6432"
-  PORT: "8080"
-  REPORT_PATH: "/tmp/sausage-store/reports"
-
-  SPRING_DATASOURCE_URL: "jdbc:postgresql://rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net:6432/std-ext-028-12?ssl=true&sslmode=verify-full&sslrootcert=/pgssl/root.crt"
-  SPRING_DATASOURCE_USERNAME: "std-ext-028-12"
-
   SPRING_DATA_MONGODB_HOST: "rc1b-aoneasa5cshk6o30.mdb.yandexcloud.net"
   SPRING_DATA_MONGODB_PORT: "27018"
   SPRING_DATA_MONGODB_DATABASE: "std-ext-028-12"
