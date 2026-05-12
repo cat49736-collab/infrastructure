@@ -5,6 +5,7 @@ metadata:
   namespace: std-ext-028-12
 spec:
   replicas: 1
+  revisionHistoryLimit: 12
   selector:
     matchLabels:
       app: frontend
