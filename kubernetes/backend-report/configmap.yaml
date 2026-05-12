@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-report-config
+  namespace: std-ext-028-12
+data:
+  SPRING_DATA_MONGODB_HOST: "rc1b-aoneasa5cshk6o30.mdb.yandexcloud.net"
+  SPRING_DATA_MONGODB_PORT: "27018"
+  SPRING_DATA_MONGODB_DATABASE: "std-ext-028-12"
+  SPRING_DATA_MONGODB_USERNAME: "std-ext-028-12"
+  SPRING_DATA_MONGODB_SSL_ENABLED: "true"
+  SPRING_DATA_MONGODB_REPLICA_SET_NAME: "rs01"
+  SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: "admin"
