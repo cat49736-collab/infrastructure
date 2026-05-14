@@ -5,6 +5,7 @@ metadata:
   namespace: std-ext-028-12
 spec:
   replicas: 1
+  revisionHistoryLimit: 12
   selector:
     matchLabels:
       app: backend-report
@@ -87,3 +88,21 @@ spec:
               mountPath: /pgssl
             - name: truststore
               mountPath: /truststore
+        
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - backend-report

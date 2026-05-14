@@ -75,10 +75,12 @@ deploy-kubernetes:
     - kubectl apply -f kubernetes/backend/configmap.yaml
     - kubectl apply -f kubernetes/backend/service.yaml
     - kubectl apply -f kubernetes/backend/deployment.yaml
+    - kubectl apply -f kubernetes/backend/vpa.yaml
     - kubectl rollout status deployment/backend -n "$K8S_NAMESPACE" --timeout=180s
 
     - kubectl apply -f kubernetes/backend-report/configmap.yaml
     - kubectl apply -f kubernetes/backend-report/deployment.yaml
+    - kubectl apply -f kubernetes/backend-report/hpa.yaml
     - kubectl rollout status deployment/backend-report -n "$K8S_NAMESPACE" --timeout=180s
 
     - kubectl apply -f kubernetes/frontend/configmap.yaml
