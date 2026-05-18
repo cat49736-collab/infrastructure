@@ -69,9 +69,11 @@ deploy-helm:
         --dry-run=client -o yaml | kubectl apply -f -
     - set -x
 
-    - helm repo add nexus "$NEXUS_HELM_REPO" \
-      --username "$NEXUS_USER" \
-      --password "$NEXUS_PASS"
+    - |
+      helm repo add nexus "$NEXUS_HELM_REPO" \
+        --username "$NEXUS_USER" \
+        --password "$NEXUS_PASS"
+    
     - helm repo update
 
     - |
