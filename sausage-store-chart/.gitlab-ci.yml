@@ -71,21 +71,21 @@ deploy-helm:
         --dry-run=client -o yaml | kubectl apply -f -
     - set -x
 
-	- helm repo add nexus \
-		$NEXUS_HELM_REPO \
-		--username $NEXUS_USER \
-		--password $NEXUS_PASS
-	- helm repo update
+    - helm repo add nexus \
+      $NEXUS_HELM_REPO \
+      --username $NEXUS_USER \
+      --password $NEXUS_PASS
+    - helm repo update
 
-	- |
-	  helm upgrade --install sausage-store \
-		--namespace "$K8S_NAMESPACE" \
-		--create-namespace \
-		--set environment=production \
-		--set frontend.fqdn="$K8S_NAMESPACE.k8s.praktikum-services.tech" \
-		--atomic \
-		--timeout 15m \
-		nexus/sausage-store
+    - |
+      helm upgrade --install sausage-store \
+        --namespace "$K8S_NAMESPACE" \
+        --create-namespace \
+        --set environment=production \
+        --set frontend.fqdn="$K8S_NAMESPACE.k8s.praktikum-services.tech" \
+        --atomic \
+        --timeout 15m \
+        nexus/sausage-store
 		
     # чистим kubeconfig
     - rm -f ~/.kube/config
