@@ -80,7 +80,6 @@ deploy-helm:
       helm upgrade --install sausage-store \
         nexus/sausage-store \
         --namespace "$K8S_NAMESPACE" \
-        --create-namespace \
         --set environment=production \
         --set frontend.fqdn="$K8S_NAMESPACE.k8s.praktikum-services.tech" \
         --atomic \
