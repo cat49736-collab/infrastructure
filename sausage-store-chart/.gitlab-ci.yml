@@ -3,13 +3,16 @@ stages:
 
 deploy-helm:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: alpine/helm:3.14.4
   rules:
     - changes:
         - sausage-store-chart/**/*
 
   variables:
     K8S_NAMESPACE: "std-ext-028-12"
+
+  before_script:
+    - apk add --no-cache kubectl
 
   environment:
     name: k8s
@@ -35,11 +38,6 @@ deploy-helm:
       if [ -z "$CTX" ]; then
         CLUSTER="$(kubectl config view -o jsonpath='{.clusters[0].name}' 2>/dev/null || true)"
         USER="$(kubectl config view -o jsonpath='{.users[0].name}' 2>/dev/null || true)"
-
-        if [ -z "$CLUSTER" ] || [ -z "$USER" ]; then
-          echo "ERROR: kubeconfig has no contexts and no clusters/users. Check KUBECONFIG_B64 variable."
-          exit 1
-        fi
 
         kubectl config set-context ci --cluster="$CLUSTER" --user="$USER" --namespace="$K8S_NAMESPACE"
         kubectl config use-context ci
@@ -71,20 +69,19 @@ deploy-helm:
         --dry-run=client -o yaml | kubectl apply -f -
     - set -x
 
-    - helm repo add nexus \
-      $NEXUS_HELM_REPO \
-      --username $NEXUS_USER \
-      --password $NEXUS_PASS
+    - helm repo add nexus "$NEXUS_HELM_REPO" \
+      --username "$NEXUS_USER" \
+      --password "$NEXUS_PASS"
     - helm repo update
 
     - |
       helm upgrade --install sausage-store \
+        nexus/sausage-store \
         --namespace "$K8S_NAMESPACE" \
         --create-namespace \
         --set environment=production \
         --set frontend.fqdn="$K8S_NAMESPACE.k8s.praktikum-services.tech" \
         --atomic \
-        --timeout 15m \
-      nexus/sausage-store
+        --timeout 15m
     # чистим kubeconfig
     - rm -f ~/.kube/config
