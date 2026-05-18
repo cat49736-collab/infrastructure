@@ -1,0 +1,91 @@
+stages:
+  - deploy
+
+deploy-helm:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  rules:
+    - changes:
+        - sausage-store-chart/**/*
+
+  variables:
+    K8S_NAMESPACE: "std-ext-028-12"
+
+  environment:
+    name: k8s
+    url: https://std-ext-028-12.k8s.praktikum-services.tech
+
+  script:
+    - mkdir -p ~/.kube
+    # не светим kubeconfig в логах
+    - set +x
+    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+    - set -x
+
+    # Диагностика
+    - kubectl config get-contexts
+
+    # Выбираем контекст: либо из переменной, либо первый из kubeconfig
+    - |
+      # 1) Пытаемся взять готовый контекст
+      CTX="$(kubectl config get-contexts -o name | head -n 1 || true)"
+
+      # 2) Если контекстов нет — создаём CI-контекст из первого cluster+user
+      if [ -z "$CTX" ]; then
+        CLUSTER="$(kubectl config view -o jsonpath='{.clusters[0].name}' 2>/dev/null || true)"
+        USER="$(kubectl config view -o jsonpath='{.users[0].name}' 2>/dev/null || true)"
+
+        if [ -z "$CLUSTER" ] || [ -z "$USER" ]; then
+          echo "ERROR: kubeconfig has no contexts and no clusters/users. Check KUBECONFIG_B64 variable."
+          exit 1
+        fi
+
+        kubectl config set-context ci --cluster="$CLUSTER" --user="$USER" --namespace="$K8S_NAMESPACE"
+        kubectl config use-context ci
+      else
+        kubectl config use-context "$CTX"
+        kubectl config set-context --current --namespace="$K8S_NAMESPACE"
+      fi
+
+    # Secrets: создаём в CI
+    - set +x
+    # registry-secret (pull secret)
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret docker-registry registry-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username="$REGISTRY_USER" \
+        --docker-password="$REGISTRY_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    # backend-secrets
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret generic backend-secrets \
+        --from-literal=PSQL_PASSWORD="$DB_PASSWORD" \
+        --from-literal=MONGO_PASSWORD="$DB_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    # backend-report-secrets
+    - |
+      kubectl -n "$K8S_NAMESPACE" create secret generic backend-report-secrets \
+        --from-literal=PSQL_PASSWORD="$DB_PASSWORD" \
+        --from-literal=MONGO_PASSWORD="$DB_PASSWORD" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - set -x
+
+	- helm repo add nexus \
+		$NEXUS_HELM_REPO \
+		--username $NEXUS_USER \
+		--password $NEXUS_PASS
+	- helm repo update
+
+	- |
+	  helm upgrade --install sausage-store \
+		--namespace "$K8S_NAMESPACE" \
+		--create-namespace \
+		--set environment=production \
+		--set frontend.fqdn="$K8S_NAMESPACE.k8s.praktikum-services.tech" \
+		--atomic \
+		--timeout 15m \
+		nexus/sausage-store
+		
+    # чистим kubeconfig
+    - rm -f ~/.kube/config

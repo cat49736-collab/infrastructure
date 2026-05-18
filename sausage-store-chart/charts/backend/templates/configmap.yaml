@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config-{{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+data:
+  REPORT_PATH: "/tmp/sausage-store/reports"
+  LOG_PATH: "/tmp/sausage-store/logs"
+
+  PSQL_USER: "{{ .Values.database.name }}"
+  PSQL_HOST: "{{ .Values.database.host }}"
+  PSQL_DBNAME: "{{ .Values.database.name }}"
+  PSQL_PORT: "{{ .Values.database.port }}"
+
+  # Spring datasource (ssl для YC managed postgres)
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://{{ .Values.database.host }}:{{ .Values.database.port }}/{{ .Values.database.name }}?ssl=true&sslmode=verify-full&sslrootcert=/pgssl/root.crt"
+  SPRING_DATASOURCE_USERNAME: "{{ .Values.database.name }}"

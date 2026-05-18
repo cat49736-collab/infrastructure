@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-report-{{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    app.kubernetes.io/name: sausage-backend-report
+    app.kubernetes.io/instance: "{{ .Release.Name }}"
+    app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
+    app.kubernetes.io/managed-by: "{{ .Release.Service }}"
+    helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+    app.kubernetes.io/component: backend-report
+    app.kubernetes.io/part-of: sausage-store
+    env: "{{ .Values.environment }}"
+
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 12
+  selector:
+    matchLabels:
+      app: sausage-backend-report
+  template:
+    metadata:
+      labels:
+        app: sausage-backend-report
+    spec:
+      imagePullSecrets:
+        - name: registry-secret
+
+      volumes:
+        - name: yc-ca
+          emptyDir: {}
+        - name: pgssl
+          emptyDir: {}
+        - name: truststore
+          emptyDir: {}
+
+      initContainers:
+        - name: download-yc-ca
+          image: curlimages/curl:8.7.1
+          command: ["sh","-lc","curl -fsSL https://storage.yandexcloud.net/cloud-certs/CA.pem -o /yc/CA.pem"]
+          volumeMounts:
+            - name: yc-ca
+              mountPath: /yc
+
+        - name: create-java-truststore
+          image: eclipse-temurin:17-jdk
+          command:
+            - sh
+            - -lc
+            - |
+              set -e
+              # 1) Берём стандартный cacerts из JDK
+              cp "${JAVA_HOME}/lib/security/cacerts" /truststore/cacerts
+              # 2) Импортируем YC CA
+              keytool -importcert -alias yandex -file /yc/CA.pem \
+                -keystore /truststore/cacerts -storepass changeit -noprompt
+          volumeMounts:
+            - name: yc-ca
+              mountPath: /yc
+            - name: truststore
+              mountPath: /truststore
+
+      containers:
+        - name: backend-report
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+
+          env:
+      # Mongo
+            - name: MONGO_HOST
+              value: "{{ .Values.mongodb.host }}"
+            - name: MONGO_PORT
+              value: "{{ .Values.mongodb.port }}"
+            - name: MONGO_DATABASE
+              value: "{{ .Values.mongodb.database }}"
+            - name: MONGO_USER
+              value: "{{ .Values.mongodb.database }}"
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-report-secrets
+                  key: MONGO_PASSWORD
+
+          command: ["sh", "-lc"]
+          args:
+            - |
+              set -e
+              MONGO_URI="mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DATABASE}?tls=true&replicaSet=rs01&authSource=admin"
+              exec java \
+                -Djavax.net.ssl.trustStore=/truststore/cacerts \
+                -Djavax.net.ssl.trustStorePassword=changeit \
+                -Dserver.port=8080 \
+                -Dspring.data.mongodb.uri="${MONGO_URI}" \
+                -jar /usr/src/app/sausage-store-report.jar
+
+          volumeMounts:
+            - name: pgssl
+              mountPath: /pgssl
+            - name: truststore
+              mountPath: /truststore
+        
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - sausage-backend-report
+

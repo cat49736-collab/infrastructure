@@ -1,0 +1,55 @@
+backend:
+  environment: production
+  replicas: 1
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-ext-028-12/sausage-store/sausage-backend
+    tag: latest
+  service:
+    port: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  database:
+    host: rc1b-9l4s7gem400cgpdj.mdb.yandexcloud.net
+    port: 6432
+    name: std-ext-028-12
+
+frontend:
+  environment: production
+  replicas: 1
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-ext-028-12/sausage-store/sausage-frontend
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  service:
+    port: 80
+  fqdn: std-ext-028-12.k8s.praktikum-services.tech
+
+backend-report:
+  environment: production
+  replicas: 2
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-ext-028-12/sausage-store/sausage-backend-report
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  mongodb:
+    host: rc1b-aoneasa5cshk6o30.mdb.yandexcloud.net
+    port: 27018
+    database: std-ext-028-12
+    replicaSet: rs01
