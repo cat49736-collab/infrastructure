@@ -5,10 +5,10 @@ kubernetes:
   stage: module-pipelines
   trigger:
     include:
-      - local: "/kubernetes/.gitlab-ci.yml"
+      - local: "/sausage-store-chart/.gitlab-ci.yml"
     strategy: depend
     forward:
       pipeline_variables: true
   rules:
     - changes:
-        - kubernetes/**/*
+        - sausage-store-chart/**/*
