@@ -69,6 +69,8 @@ spec:
             - configMapRef:
                 name: backend-config
           env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms512m -Xmx1024m"          
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom:
                 secretKeyRef:
